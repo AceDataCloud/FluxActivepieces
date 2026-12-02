@@ -6,7 +6,7 @@ Use your own Ace Data Cloud account to create one 1024 × 1024 image with flux-d
 
 ## Install
 
-In a self-hosted Activepieces instance with custom pieces enabled, open **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**. Enter `@acedatacloud/piece-flux` and version `0.1.0`. Add **Flux** to your flow.
+In a self-hosted Activepieces instance with custom pieces enabled, open **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**. Enter `@acedatacloud/piece-flux` and the published version (this release targets `0.1.1`). Add **Flux** to your flow.
 
 Sign in to [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=activepieces&utm_medium=referral&utm_campaign=evergreen). On the **General Application** card, if no key appears, select **Create API Key** first. Then click the copy button beside **API KEY** and paste the key into the piece connection. If the General Application balance is low, click **Top Up** on that card. Keep the key out of prompts and flow inputs.
 
