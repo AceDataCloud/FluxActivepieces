@@ -34,7 +34,7 @@
             "pieceName": "@acedatacloud/piece-flux",
             "actionName": "generate_image",
             "sampleData": {},
-            "pieceVersion": "0.1.0",
+            "pieceVersion": "0.1.1",
             "propertySettings": {
               "prompt": {
                 "type": "MANUAL"
@@ -62,7 +62,7 @@
               "pieceName": "@acedatacloud/piece-flux",
               "actionName": "get_task",
               "sampleData": {},
-              "pieceVersion": "0.1.0",
+              "pieceVersion": "0.1.1",
               "propertySettings": {
                 "taskId": {
                   "type": "MANUAL"
