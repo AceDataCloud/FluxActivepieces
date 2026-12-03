@@ -23,7 +23,7 @@ export const getTask = createAction({
     const response = await fluxClient.post({
       token: context.auth.secret_text,
       path: '/flux/tasks',
-      body: { id: taskId },
+      body: { action: 'retrieve', id: taskId },
     });
     return fluxClient.normalizeTask({ body: response, taskId });
   },

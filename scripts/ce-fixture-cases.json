@@ -1,0 +1,387 @@
+{
+  "logoSha256": "e1c93722db66db1f3721d4b1e02f1e63f130a6a41151476856e51fca914e7c94",
+  "cases": [
+    {
+      "name": "submit_once",
+      "action": "generate_image",
+      "input": {
+        "prompt": "A quiet lake"
+      },
+      "route": "/flux/images",
+      "request": {
+        "action": "generate",
+        "model": "flux-dev",
+        "size": "1024x1024",
+        "count": 1,
+        "async": true,
+        "prompt": "A quiet lake"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "flux-fixture-original"
+        }
+      },
+      "expected": {
+        "task_id": "flux-fixture-original",
+        "status": "pending",
+        "success": false
+      },
+      "error": null
+    },
+    {
+      "name": "pending_original",
+      "action": "get_task",
+      "input": {
+        "taskId": "flux-fixture-original"
+      },
+      "route": "/flux/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "flux-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "flux-fixture-original",
+          "trace_id": "fixture-trace",
+          "finished_at": null,
+          "response": {
+            "success": true,
+            "task_id": "flux-fixture-original",
+            "data": [
+              {
+                "image_url": "https://example.test/preview.png"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "task_id": "flux-fixture-original",
+        "status": "pending",
+        "success": false,
+        "trace_id": "fixture-trace",
+        "media_urls": [],
+        "result": {}
+      },
+      "error": null
+    },
+    {
+      "name": "succeeded_original",
+      "action": "get_task",
+      "input": {
+        "taskId": "flux-fixture-original"
+      },
+      "route": "/flux/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "flux-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "flux-fixture-original",
+          "trace_id": "fixture-trace",
+          "finished_at": 12345,
+          "response": "{\"success\": true, \"task_id\": \"flux-fixture-original\", \"trace_id\": \"fixture-trace\", \"data\": [{\"image_url\": \"https://example.test/final.png\"}]}"
+        }
+      },
+      "expected": {
+        "task_id": "flux-fixture-original",
+        "status": "succeeded",
+        "success": true,
+        "trace_id": "fixture-trace",
+        "media_urls": [
+          "https://example.test/final.png"
+        ],
+        "result": {
+          "success": true,
+          "task_id": "flux-fixture-original",
+          "trace_id": "fixture-trace",
+          "data": [
+            {
+              "image_url": "https://example.test/final.png"
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "missing_finish_time",
+      "action": "get_task",
+      "input": {
+        "taskId": "flux-no-finish"
+      },
+      "route": "/flux/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "flux-no-finish"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "flux-no-finish",
+          "response": {
+            "status": "succeeded",
+            "image_url": "https://example.test/preview.png"
+          }
+        }
+      },
+      "expected": {
+        "task_id": "flux-no-finish",
+        "status": "pending",
+        "success": false,
+        "trace_id": "",
+        "media_urls": [],
+        "result": {}
+      },
+      "error": null
+    },
+    {
+      "name": "finished_without_media",
+      "action": "get_task",
+      "input": {
+        "taskId": "flux-no-media"
+      },
+      "route": "/flux/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "flux-no-media"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "flux-no-media",
+          "finished_at": 12345,
+          "response": {
+            "success": true,
+            "data": []
+          }
+        }
+      },
+      "expected": {
+        "task_id": "flux-no-media",
+        "status": "failed",
+        "success": false,
+        "trace_id": "",
+        "media_urls": [],
+        "result": {}
+      },
+      "error": null
+    },
+    {
+      "name": "failed_task",
+      "action": "get_task",
+      "input": {
+        "taskId": "flux-failed"
+      },
+      "route": "/flux/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "flux-failed"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "flux-failed",
+          "finished_at": 12345,
+          "response": {
+            "success": false,
+            "task_id": "flux-failed",
+            "error": {
+              "message": "fixture private"
+            },
+            "image_url": "https://example.test/preview.png"
+          }
+        }
+      },
+      "expected": {
+        "task_id": "flux-failed",
+        "status": "failed",
+        "success": false,
+        "trace_id": "",
+        "media_urls": [],
+        "result": {
+          "success": false,
+          "task_id": "flux-failed",
+          "error": "Task failed; inspect its task or trace ID."
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "mismatched_task",
+      "action": "get_task",
+      "input": {
+        "taskId": "flux-exact"
+      },
+      "route": "/flux/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "flux-exact"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "flux-wrong",
+          "finished_at": 12345,
+          "response": {
+            "success": true,
+            "task_id": "flux-fixture-original",
+            "trace_id": "fixture-trace",
+            "data": [
+              {
+                "image_url": "https://example.test/final.png"
+              }
+            ]
+          }
+        }
+      },
+      "expected": null,
+      "error": "matching task"
+    },
+    {
+      "name": "mismatched_response",
+      "action": "get_task",
+      "input": {
+        "taskId": "flux-exact2"
+      },
+      "route": "/flux/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "flux-exact2"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "flux-exact2",
+          "finished_at": 12345,
+          "response": {
+            "success": true,
+            "task_id": "flux-wrong",
+            "image_url": "https://example.test/final.png"
+          }
+        }
+      },
+      "expected": null,
+      "error": "original task"
+    },
+    {
+      "name": "mismatched_trace",
+      "action": "get_task",
+      "input": {
+        "taskId": "flux-exact3"
+      },
+      "route": "/flux/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "flux-exact3"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "flux-exact3",
+          "finished_at": 12345,
+          "trace_id": "one",
+          "response": {
+            "success": true,
+            "task_id": "flux-exact3",
+            "trace_id": "two",
+            "image_url": "https://example.test/final.png"
+          }
+        }
+      },
+      "expected": null,
+      "error": "task trace"
+    },
+    {
+      "name": "rate_limit_once",
+      "action": "generate_image",
+      "input": {
+        "prompt": "Rate limit fixture"
+      },
+      "route": "/flux/images",
+      "request": {
+        "action": "generate",
+        "model": "flux-dev",
+        "size": "1024x1024",
+        "count": 1,
+        "async": true,
+        "prompt": "Rate limit fixture"
+      },
+      "response": {
+        "status": 429,
+        "body": {
+          "error": "fixture private"
+        }
+      },
+      "expected": null,
+      "error": "HTTP 429"
+    },
+    {
+      "name": "missing_task_id",
+      "action": "generate_image",
+      "input": {
+        "prompt": "Missing task fixture"
+      },
+      "route": "/flux/images",
+      "request": {
+        "action": "generate",
+        "model": "flux-dev",
+        "size": "1024x1024",
+        "count": 1,
+        "async": true,
+        "prompt": "Missing task fixture"
+      },
+      "response": {
+        "status": 200,
+        "body": {}
+      },
+      "expected": null,
+      "error": "request history"
+    },
+    {
+      "name": "rejected_submission",
+      "action": "generate_image",
+      "input": {
+        "prompt": "Rejected fixture"
+      },
+      "route": "/flux/images",
+      "request": {
+        "action": "generate",
+        "model": "flux-dev",
+        "size": "1024x1024",
+        "count": 1,
+        "async": true,
+        "prompt": "Rejected fixture"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": false,
+          "error": "fixture private",
+          "task_id": "uncertain"
+        }
+      },
+      "expected": null,
+      "error": "not accepted"
+    },
+    {
+      "name": "empty_input",
+      "action": "generate_image",
+      "input": {
+        "prompt": " "
+      },
+      "route": "/flux/images",
+      "request": null,
+      "response": {
+        "status": 200,
+        "body": null
+      },
+      "expected": null,
+      "error": "Enter a prompt"
+    }
+  ]
+}
